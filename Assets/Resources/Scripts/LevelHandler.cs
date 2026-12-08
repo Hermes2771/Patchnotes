@@ -33,6 +33,7 @@ public class LevelHandler : MonoBehaviour
     {
         lives--;
         audio_player.PlaySFX(Camera.main.transform.position, "LoseLife");
+        player_core.player_rb.linearVelocity = Vector3.zero;
         
 
         if (lives > 0)

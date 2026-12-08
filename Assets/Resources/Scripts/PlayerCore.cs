@@ -29,7 +29,7 @@ public class PlayerCore : MonoBehaviour
     void Awake()
     {
         ground_layer = 1 << LayerMask.NameToLayer("Ground");
-        frozen =  RigidbodyConstraints.FreezePositionY | RigidbodyConstraints.FreezePositionZ | RigidbodyConstraints.FreezeRotationY | RigidbodyConstraints.FreezeRotationX;
+        frozen =  RigidbodyConstraints.FreezePositionY | RigidbodyConstraints.FreezePositionZ | RigidbodyConstraints.FreezeRotation;
     }
 
     void Update()
@@ -74,10 +74,9 @@ public class PlayerCore : MonoBehaviour
                 player_animator.Play("DashLeft");
             }
 
-            FreezeYPos();
             player_state = PlayerStates.Dashing;
             player_rb.AddForce(move_dir * dash_power, ForceMode.VelocityChange);
-            StartCoroutine(PlayerDash());
+            StartCoroutine(DashRelease());
 
             return;
         }
@@ -94,8 +93,14 @@ public class PlayerCore : MonoBehaviour
             SceneManager.LoadScene(SceneManager.GetActiveScene().name, LoadSceneMode.Single);
         }
 
-        player_rb.AddForce(move_dir * move_speed, ForceMode.Impulse);
-        CapSpeed();
+        if (is_grounded)
+        {
+            player_rb.AddForce(move_dir * move_speed, ForceMode.VelocityChange);
+        }
+        else if (!is_grounded && player_state != PlayerStates.Dashing)
+        {
+            player_rb.AddForce((move_dir * move_speed) / 16f, ForceMode.VelocityChange);
+        }
     }
 
     void FreezeYPos()
@@ -115,6 +120,12 @@ public class PlayerCore : MonoBehaviour
 
         if (Physics.Raycast(transform.position, -Vector3.up, out ray, 1f, ground_layer))
         {
+            if (player_state == PlayerStates.Dashing)
+            {
+                player_state = PlayerStates.FreeMove;
+                UnfreezeYPos();
+            }
+
             safe_pos = ray.point;
             is_grounded = true;
         }
@@ -124,16 +135,16 @@ public class PlayerCore : MonoBehaviour
         }
     }
 
+    IEnumerator DashRelease()
+    {
+        FreezeYPos();
+        yield return new WaitForSeconds(0.3f);
+        UnfreezeYPos();
+    }
+
     public void ReposToSafe()
     {
         player_rb.position = safe_pos;
-    }
-
-    IEnumerator PlayerDash()
-    {
-        yield return new WaitForSeconds(dash_cd);
-        player_state = PlayerStates.FreeMove;
-        UnfreezeYPos();
     }
 
     IEnumerator JumpCooldown()
@@ -141,25 +152,5 @@ public class PlayerCore : MonoBehaviour
         can_ground = false;
         yield return new WaitForSeconds(0.3f);
         can_ground = true;
-    }
-
-    void CapSpeed()
-    {
-        float y_velocity = player_rb.linearVelocity.y;
-        float x_velocity = player_rb.linearVelocity.x;
-
-        if (x_velocity < 0.4f)
-        {
-            player_rb.linearVelocity = new Vector3(0f, y_velocity, 0f);
-        }
-
-        Vector3 altered = new Vector3(
-            Mathf.Clamp(player_rb.linearVelocity.x, -max_speed, max_speed),
-            player_rb.linearVelocity.y,
-            Mathf.Clamp(player_rb.linearVelocity.z, -max_speed, max_speed)
-        ).normalized;
-
-        altered.y = y_velocity; // Must be reset otherwise player falls slowly
-        player_rb.linearVelocity = altered;
     }
 }
