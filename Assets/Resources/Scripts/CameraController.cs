@@ -24,4 +24,9 @@ public class CameraController : MonoBehaviour
         transform.DOMove(target.position + offset, move_speed);
         transform.DOLookAt(target.position, turn_speed);
     }
+
+    public void ChangeState(CameraState new_state)
+    {
+        cam_state = new_state;
+    }
 }

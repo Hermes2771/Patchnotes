@@ -1,6 +1,8 @@
 using UnityEngine;
 using TMPro;
 using UnityEngine.SceneManagement;
+using DG.Tweening;
+
 public class LevelHandler : MonoBehaviour
 {
     [SerializeField] private int lives;
@@ -9,10 +11,16 @@ public class LevelHandler : MonoBehaviour
     CheckpointCode curr_checkpoint;
     [SerializeField] private PlayerCore player_core;
     [SerializeField] private AudioPlayer audio_player;
+    [SerializeField] private CameraController camera_controller;
+    LoadingScreenCore lsc;
+
+    [Header("Patchnote UI")]
+    [SerializeField] private Animator patchnote_anim;
 
     void Awake()
     {
         UpdateLives();
+        lsc = GameObject.FindAnyObjectByType<LoadingScreenCore>();
     }
 
     void UpdateLives()
@@ -20,13 +28,16 @@ public class LevelHandler : MonoBehaviour
         lives_label.text = "Lives: " + lives.ToString();
     }
 
-    public void UpdateCheckpoint(int new_count, CheckpointCode point)
+    public bool UpdateCheckpoint(int new_count, CheckpointCode point)
     {
         if (new_count > checkpoint)
         {
             checkpoint = new_count;
             curr_checkpoint = point;
+            return true;
         }
+
+        return false;
     }
 
     public void SubtractLife()
@@ -53,5 +64,19 @@ public class LevelHandler : MonoBehaviour
         {
             SceneManager.LoadScene(SceneManager.GetActiveScene().name, LoadSceneMode.Single);
         }
+    }
+
+    public void LoopGame(Rigidbody rb, Transform middle)
+    {
+        Transform player_transform = rb.transform;
+
+        rb.isKinematic = true;
+        player_transform.DOScale(Vector3.zero, 0.5f);
+        player_transform.DOMove(middle.position, 0.3f);
+
+        camera_controller.ChangeState(CameraState.Frozen);
+        camera_controller.transform.DOMove(middle.position, 1.5f);
+
+        lsc.FakeLSC(lsc.original, delegate {patchnote_anim.gameObject.SetActive(true); patchnote_anim.Play("NewDebuff"); });
     }
 }

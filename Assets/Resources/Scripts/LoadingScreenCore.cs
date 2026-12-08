@@ -9,8 +9,8 @@ public class LoadingScreenCore : MonoBehaviour
 {
     [SerializeField] private Image main_image;
     UnityEvent on_finish = new UnityEvent();
-    Color transparent;
-    Color original;
+    public Color transparent;
+    public Color original;
 
     [Header("Level States")]
     int curr_level;
@@ -26,7 +26,7 @@ public class LoadingScreenCore : MonoBehaviour
         original = new Color(main_image.color.r, main_image.color.g, main_image.color.b, 1);
         on_finish.AddListener(BeginFade);
         
-        LoadScene("GameScene");
+        //LoadScene("GameScene");
     }
 
     void DDOL()
@@ -51,20 +51,6 @@ public class LoadingScreenCore : MonoBehaviour
         BeginAppear();
     }
 
-    public void CompleteLevel()
-    {
-        int curr = PlayerPrefs.GetInt("CurrLevel");
-        Debug.Log("Saved level is: "+ curr);
-        Debug.Log("Attempting to save: " + (curr + 1) + " which is: " + (curr <= curr_level + 1));
-
-        if (curr < curr_level + 1)
-        {
-            PlayerPrefs.SetInt("CurrLevel", curr_level + 1);
-        }
-
-        LoadScene("IntroScene");
-    }
-
     public void LoadLevel(int index, string scene)
     {
         curr_level = index;
@@ -83,11 +69,20 @@ public class LoadingScreenCore : MonoBehaviour
         ChangeLSC(transparent);
     }
 
-    void ChangeLSC(Color new_color)
+    public void ChangeLSC(Color new_color)
     {
         main_image.DOColor(new_color, 1.5f).SetUpdate(true).OnComplete(
             delegate {
                 on_finish.Invoke();
+            }
+        );
+    }
+
+    public void FakeLSC(Color new_color, UnityAction action)
+    {
+        main_image.DOColor(new_color, 1.5f).SetUpdate(true).OnComplete(
+            delegate {
+                action.Invoke();
             }
         );
     }

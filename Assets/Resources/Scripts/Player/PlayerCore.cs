@@ -116,9 +116,10 @@ public class PlayerCore : MonoBehaviour
     void CheckGrounded()
     {
         if (!can_ground) return;
-        RaycastHit ray;
+        Vector3 char_left = RaycastAt(transform.position - new Vector3(transform.localScale.x / 2, 0f, 0f), -Vector3.up, 1f, ground_layer);
+        Vector3 char_right = RaycastAt(transform.position + new Vector3(transform.localScale.x / 2, 0f, 0f), -Vector3.up, 1f, ground_layer);
 
-        if (Physics.Raycast(transform.position, -Vector3.up, out ray, 1f, ground_layer))
+        if (char_left != Vector3.zero || char_right != Vector3.zero)
         {
             if (player_state == PlayerStates.Dashing)
             {
@@ -126,13 +127,27 @@ public class PlayerCore : MonoBehaviour
                 UnfreezeYPos();
             }
 
-            safe_pos = ray.point;
+            safe_pos = (char_left) == Vector3.zero ? char_right : char_left;
             is_grounded = true;
         }
         else
         {
             is_grounded = false;
         }
+    }
+
+    Vector3 RaycastAt(Vector3 pos, Vector3 dir, float dist, int layer)
+    {
+        RaycastHit ray;
+        Debug.DrawRay(pos, dir * dist, Color.red, 5f);
+        
+
+        if (Physics.Raycast(pos, dir, out ray, dist, layer))
+        {
+            return ray.point;
+        }
+
+        return Vector3.zero;
     }
 
     IEnumerator DashRelease()
