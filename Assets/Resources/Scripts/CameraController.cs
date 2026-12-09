@@ -9,7 +9,7 @@ public class CameraController : MonoBehaviour
     [Header("Settings")]
     [SerializeField] private float move_speed;
     [SerializeField] private float turn_speed;
-    [SerializeField] private Vector3 offset;
+    public Vector3 offset;
 
     void LateUpdate()
     {

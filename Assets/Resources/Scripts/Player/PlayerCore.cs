@@ -16,7 +16,7 @@ public class PlayerCore : MonoBehaviour
     [SerializeField] private float dash_cd;
 
     [Header("Jump")]
-    [SerializeField] private float jump_power;
+    public float jump_power;
     bool can_ground = true;
     bool is_grounded;
     int ground_layer;

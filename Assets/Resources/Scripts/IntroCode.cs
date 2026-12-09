@@ -9,6 +9,7 @@ public class IntroCode : MonoBehaviour
     {
         if (can_load && Input.anyKeyDown)
         {
+            can_load = false;
             GameObject.FindAnyObjectByType<LoadingScreenCore>().LoadScene("GameScene");
         }
     }

@@ -591,7 +591,7 @@ AnimationClip:
   m_HasGenericRootTransform: 0
   m_HasMotionFloatCurves: 0
   m_Events:
-  - time: 5.983333
+  - time: 8.716666
     functionName: InvokeFinish
     data: 
     objectReferenceParameter: {fileID: 0}

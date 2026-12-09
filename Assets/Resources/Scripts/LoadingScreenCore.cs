@@ -80,8 +80,11 @@ public class LoadingScreenCore : MonoBehaviour
 
     public void FakeLSC(Color new_color, UnityAction action)
     {
+        main_image.DOKill(false);
+        Debug.Log("Animating!");
         main_image.DOColor(new_color, 1.5f).SetUpdate(true).OnComplete(
             delegate {
+                Debug.Log("Finished animation!");
                 action.Invoke();
             }
         );

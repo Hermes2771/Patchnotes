@@ -2028,6 +2028,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   main_image: {fileID: 1390304623}
+  transparent: {r: 0, g: 0, b: 0, a: 0}
+  original: {r: 0, g: 0, b: 0, a: 0}
 --- !u!1 &1087137111
 GameObject:
   m_ObjectHideFlags: 0
@@ -2369,7 +2371,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f1736f1302a54b64fb56c739f4ff789e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  can_load: 0
+  can_load: 1
 --- !u!1 &1217590651
 GameObject:
   m_ObjectHideFlags: 0
