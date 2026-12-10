@@ -2372,6 +2372,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   can_load: 0
+  lsc: {fileID: 991569474}
 --- !u!1 &1217590651
 GameObject:
   m_ObjectHideFlags: 0

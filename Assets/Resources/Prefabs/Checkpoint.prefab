@@ -5123,10 +5123,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 10a7d192ced726840aeeb55abb74f132, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  count: 1
+  count: 2
   safe_pos: {fileID: 7228712209630895245}
   level_handler: {fileID: 0}
   this_renderer: {fileID: 8504876898203554274}
+  default_material: {fileID: -4974903464421335904, guid: 3d8fdf375a88a42448bab8c033563c91, type: 3}
   unlock_material: {fileID: 2100000, guid: f65a6260705c5d646b6bbca1d5ac6802, type: 2}
   capture_particles: {fileID: 7517112046192291539}
   is_end: 0

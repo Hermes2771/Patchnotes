@@ -89,7 +89,7 @@ public class PlayerCore : MonoBehaviour
 
         if (Input.GetKey(KeyCode.Space) && is_grounded && can_ground)
         {
-            player_rb.AddForce(Vector3.up * jump_power, ForceMode.VelocityChange);
+            player_rb.linearVelocity = new Vector3(player_rb.linearVelocity.x, jump_power, 0f);
             is_grounded = false;
             StartCoroutine(JumpCooldown());
         }

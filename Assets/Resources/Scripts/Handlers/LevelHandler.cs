@@ -29,10 +29,12 @@ public class LevelHandler : MonoBehaviour
     [Header("Patchnote UI")]
     [SerializeField] private Animator patchnote_anim;
     [SerializeField] private TMP_Text debuff_text;
+    [SerializeField] private TMP_Text debuffs_list;
     [SerializeField] bool attempt_reset = false;
     bool looping = false;
     int difficulty = 0;
     [SerializeField] bool scary = false;
+
     Vector3 start_pos;
     [SerializeField] Animator jumpscare_anim;
     [SerializeField] private Transform canvas;
@@ -41,8 +43,6 @@ public class LevelHandler : MonoBehaviour
     [SerializeField] private Volume main_volume;
     ColorAdjustments color_adj;
     Vignette vignette;
-
-
 
     [Header("Debuffs")]
     Dictionary<string, bool> debuffs = new Dictionary<string, bool>()
@@ -54,7 +54,7 @@ public class LevelHandler : MonoBehaviour
         {"SuperMassive", false},
         {"SuperScary [SEIZURE-WARNING]", false},
         {"Grayscale", false},
-        {"TullenVision", false},
+        {"TunnelVision", false},
         {"SuperBouncy", false},
         {"SuperSlippery", false}
     };
@@ -64,6 +64,7 @@ public class LevelHandler : MonoBehaviour
 
     void Awake()
     {
+        ResetSceneDependents();
         UpdateLives();
         start_pos = player_core.transform.position;
         lsc = GameObject.FindAnyObjectByType<LoadingScreenCore>();
@@ -94,7 +95,7 @@ public class LevelHandler : MonoBehaviour
 
     IEnumerator GetGraphics()
     {
-        if (!main_volume.profile.TryGet(out color_adj) && !main_volume.profile.TryGet(out vignette))
+        if (!main_volume.profile.TryGet(out color_adj) || !main_volume.profile.TryGet(out vignette))
         {
             GetGraphics();
             yield return new WaitForSeconds(0.3f);
@@ -158,8 +159,9 @@ public class LevelHandler : MonoBehaviour
     {
         default_size = Vector3.one * 3f;
         player_core.transform.localScale = default_size;
+
         player_core.dist = 5f;
-        player_core.move_speed = 15f;
+        player_core.move_speed = 0.8f;
     }
 
     void IncreaseSimSpeed()
@@ -285,6 +287,13 @@ public class LevelHandler : MonoBehaviour
         lives = 3;
         curr_checkpoint = null;
 
+        for (int i = 0; i < checkpoints.Count; i++)
+        {
+            checkpoints[i].Disable();
+        }
+
+        UpdateLives();
+
         player_core.player_rb.linearVelocity = Vector3.zero;
         player_core.player_rb.position = start_pos;
         player_core.player_rb.isKinematic = false;
@@ -336,12 +345,11 @@ public class LevelHandler : MonoBehaviour
 
         looping = true;
         Transform player_transform = rb.transform;
+        GetPreviousDebuffs();
 
         rb.isKinematic = true;
         player_transform.DOScale(Vector3.zero, 0.5f);
         player_transform.DOMove(middle.position, 0.3f);
-
-        Debug.Log("LSC is: " + lsc);
 
         lsc.FakeLSC(lsc.original, delegate {patchnote_anim.Play("NewDebuff"); });
 
@@ -350,5 +358,22 @@ public class LevelHandler : MonoBehaviour
         difficulty++;
 
         debuff_text.text = SelectRandomDebuff();
+    }
+
+    void GetPreviousDebuffs()
+    {
+        string list = "";
+
+        for (int i = 0; i < debuff_relations.Count; i++)
+        {
+            KeyValuePair<string, bool> t = debuffs.ElementAt(i);
+
+            if (t.Value)
+            {
+                list += t.Key + "\n";
+            }
+        }
+
+        debuffs_list.text = list;
     }
 }

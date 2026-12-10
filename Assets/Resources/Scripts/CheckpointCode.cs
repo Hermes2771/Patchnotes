@@ -8,6 +8,7 @@ public class CheckpointCode : MonoBehaviour
 
     [Header("Component References")]
     [SerializeField] private MeshRenderer this_renderer;
+    [SerializeField] private Material default_material;
     [SerializeField] private Material unlock_material;
     [SerializeField] private ParticleSystem capture_particles;
 
@@ -32,6 +33,11 @@ public class CheckpointCode : MonoBehaviour
         {
             level_handler.LoopGame(other.transform.root.GetComponent<Rigidbody>(), middle);
         }
+    }
+
+    public void Disable()
+    {
+        this_renderer.material = default_material;
     }
 
     public void TeleportToCheckpoint(Rigidbody rb)
