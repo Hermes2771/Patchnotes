@@ -7,7 +7,7 @@ public class IntroCode : MonoBehaviour
 
     void Update()
     {
-        if (can_load && Input.anyKeyDown)
+        if (Input.anyKeyDown && can_load)
         {
             can_load = false;
             GameObject.FindAnyObjectByType<LoadingScreenCore>().LoadScene("GameScene");

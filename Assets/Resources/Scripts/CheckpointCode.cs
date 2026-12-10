@@ -4,29 +4,33 @@ public class CheckpointCode : MonoBehaviour
 {
     [SerializeField] private int count;
     [SerializeField] private Transform safe_pos;
+    [SerializeField] LevelHandler level_handler;
 
     [Header("Component References")]
     [SerializeField] private MeshRenderer this_renderer;
     [SerializeField] private Material unlock_material;
+    [SerializeField] private ParticleSystem capture_particles;
 
     [Header("Checks")]
     [SerializeField] bool is_end;
     [SerializeField] private Transform middle;
 
+
     void OnTriggerEnter(Collider other)
     {
         if (!is_end)
         {
-            bool unlocked = GameObject.FindAnyObjectByType<LevelHandler>().UpdateCheckpoint(count, this);
+            bool unlocked = level_handler.UpdateCheckpoint(count, this);
 
             if (unlocked)
             {
                 this_renderer.material = unlock_material;
+                capture_particles.Play();
             }
         }
         else
         {
-            GameObject.FindAnyObjectByType<LevelHandler>().LoopGame(other.transform.root.GetComponent<Rigidbody>(), middle);
+            level_handler.LoopGame(other.transform.root.GetComponent<Rigidbody>(), middle);
         }
     }
 

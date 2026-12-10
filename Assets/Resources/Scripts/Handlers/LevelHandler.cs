@@ -6,6 +6,7 @@ using DG.Tweening;
 using System.Collections.Generic;
 using System;
 using System.Linq;
+using System.Collections;
 using UnityEngine.Rendering.Universal;
 
 public class LevelHandler : MonoBehaviour
@@ -39,6 +40,7 @@ public class LevelHandler : MonoBehaviour
     [Header("VFX")]
     [SerializeField] private Volume main_volume;
     ColorAdjustments color_adj;
+    Vignette vignette;
 
 
 
@@ -50,31 +52,59 @@ public class LevelHandler : MonoBehaviour
         {"5xSimulationSpeed", false},
         {"SuperZoom", false},
         {"SuperMassive", false},
-        {"SuperScary", false},
-        {"PoopView", false}
+        {"SuperScary [SEIZURE-WARNING]", false},
+        {"Grayscale", false},
+        {"TullenVision", false},
+        {"SuperBouncy", false},
+        {"SuperSlippery", false}
     };
 
     Dictionary<string, Action> debuff_relations = new Dictionary<string, Action>();
+    [SerializeField] private PhysicsMaterial players_mat;
 
     void Awake()
     {
         UpdateLives();
+        start_pos = player_core.transform.position;
         lsc = GameObject.FindAnyObjectByType<LoadingScreenCore>();
+    }
 
+    IEnumerator Start()
+    {
+        yield return new WaitForSeconds(0.5f);
+        StartCoroutine(GetGraphics());
+        yield return new WaitForSeconds(0.5f);
+        RegisterDebuffs();
+    }
+
+    void RegisterDebuffs()
+    {
+        debuff_relations.Add("SuperMassive", IncreaseScale);
+        debuff_relations.Add("SuperScary [SEIZURE-WARNING]", delegate {scary = true;});
+        debuff_relations.Add("Grayscale", Grayscale);
+        debuff_relations.Add("TunnelVision", TunnelVisionView);
+        debuff_relations.Add("SuperSlippery", delegate {ChangeFriction(0f);});
         debuff_relations.Add("DoubleGravity", ReduceGravity);
         debuff_relations.Add("NoCheckpoints", RemoveCheckpoints);
         debuff_relations.Add("5xSimulationSpeed", IncreaseSimSpeed);
         debuff_relations.Add("SuperZoom", SuperZoom);
-        debuff_relations.Add("SuperMassive", IncreaseScale);
-        debuff_relations.Add("SuperScary", delegate {scary = true;});
-        debuff_relations.Add("PoopView", PoopView);
+        debuff_relations.Add("SuperBouncy", delegate {ChangeBounciness(1f);});
     }
 
-    void Start()
+
+    IEnumerator GetGraphics()
     {
-        start_pos = player_core.transform.position;
-        main_volume.profile.TryGet(out color_adj);
-        color_adj.active = false;
+        if (!main_volume.profile.TryGet(out color_adj) && !main_volume.profile.TryGet(out vignette))
+        {
+            GetGraphics();
+            yield return new WaitForSeconds(0.3f);
+        }
+        else
+        {
+            Debug.Log("VFX references found.");
+            color_adj.active = false;
+            vignette.active = false;
+        }
     }
 
     void EnableAll()
@@ -111,6 +141,18 @@ public class LevelHandler : MonoBehaviour
             checkpoints[i].gameObject.SetActive(false);
         }
     }
+
+    void ChangeFriction(float new_val)
+    {
+        players_mat.dynamicFriction = new_val;
+        players_mat.staticFriction = new_val;
+    }
+
+    void ChangeBounciness(float new_val)
+    {
+        players_mat.bounciness = new_val;
+    }
+
 
     void IncreaseScale()
     {
@@ -175,9 +217,14 @@ public class LevelHandler : MonoBehaviour
     }
 
 
-    void PoopView()
+    void Grayscale()
     {
         color_adj.active = true;
+    }
+
+    void TunnelVisionView()
+    {
+        vignette.active = true;
     }
 
     void UpdateLives()
@@ -219,11 +266,17 @@ public class LevelHandler : MonoBehaviour
         }
         else
         {
-            Time.timeScale = 1f;
-            Physics.gravity = new Vector3(0, -9.8f, 0);
-
-            SceneManager.LoadScene(SceneManager.GetActiveScene().name, LoadSceneMode.Single);
+            ResetSceneDependents();
+            lsc.LoadScene("GameScene");
         }
+    }
+
+    void ResetSceneDependents()
+    {
+        Time.timeScale = 1f;
+        Physics.gravity = new Vector3(0, -9.8f, 0);
+        ChangeFriction(1f);
+        ChangeBounciness(0f);
     }
 
     void ResetGame()
@@ -266,7 +319,7 @@ public class LevelHandler : MonoBehaviour
 
                 if (!t.Value)
                 {
-                    if (difficulty < 2 && t.Key == "SuperScary") continue;
+                    if (difficulty < 2 && t.Key == "SuperScary [SEIZURE-WARNING]") continue;
 
                     debuff = t.Key;
                     debuffs[t.Key] = true;

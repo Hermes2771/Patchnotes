@@ -51,12 +51,6 @@ public class LoadingScreenCore : MonoBehaviour
         BeginAppear();
     }
 
-    public void LoadLevel(int index, string scene)
-    {
-        curr_level = index;
-        LoadScene(scene);
-    }
-
     public void BeginAppear()
     {
         main_image.DOKill(false);
@@ -81,11 +75,13 @@ public class LoadingScreenCore : MonoBehaviour
     public void FakeLSC(Color new_color, UnityAction action)
     {
         main_image.DOKill(false);
-        Debug.Log("Animating!");
+
         main_image.DOColor(new_color, 1.5f).SetUpdate(true).OnComplete(
             delegate {
-                Debug.Log("Finished animation!");
-                action.Invoke();
+                if (action != null)
+                {
+                    action.Invoke();
+                }
             }
         );
     }

@@ -59,7 +59,12 @@ public class PlayerCore : MonoBehaviour
             move_dir += Vector3.right;
         }
 
-        if (Input.GetKeyDown(KeyCode.LeftShift))
+        if (Input.GetKeyDown(KeyCode.LeftControl))
+        {
+            player_rb.linearVelocity = new Vector3(0f, -dash_power, 0f);
+        }
+
+        if (Input.GetKeyDown(KeyCode.LeftShift) && player_state != PlayerStates.Dashing)
         {
             if (move_dir == Vector3.zero)
             {
@@ -100,7 +105,7 @@ public class PlayerCore : MonoBehaviour
         }
         else if (!is_grounded && player_state != PlayerStates.Dashing)
         {
-            player_rb.AddForce((move_dir * move_speed) / 16f, ForceMode.VelocityChange);
+            player_rb.AddForce((move_dir * move_speed) / 5f, ForceMode.VelocityChange);
         }
     }
 
@@ -155,6 +160,7 @@ public class PlayerCore : MonoBehaviour
     {
         FreezeYPos();
         yield return new WaitForSeconds(0.3f);
+        player_state = PlayerStates.FreeMove;
         UnfreezeYPos();
     }
 
