@@ -1590,7 +1590,7 @@ Transform:
   m_GameObject: {fileID: 230945015}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 310.5, y: 13.2, z: 0}
+  m_LocalPosition: {x: 0, y: 0.958, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -1645,6 +1645,7 @@ MonoBehaviour:
   dash_cd: 0.5
   jump_power: 12
   safe_pos: {x: 0, y: 0, z: 0}
+  dist: 1
 --- !u!95 &230945022
 Animator:
   serializedVersion: 7
@@ -3231,9 +3232,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 821444177}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -373.1, y: 248.8}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 111.8, y: -31.600006}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &546049725
@@ -3734,6 +3735,7 @@ MonoBehaviour:
   scary: 0
   jumpscare_anim: {fileID: 3535952664288080597, guid: 39b27bd1133c35f4281d3d4fee9aba0a, type: 3}
   canvas: {fileID: 821444177}
+  main_volume: {fileID: 832575518}
 --- !u!4 &729592100
 Transform:
   m_ObjectHideFlags: 0

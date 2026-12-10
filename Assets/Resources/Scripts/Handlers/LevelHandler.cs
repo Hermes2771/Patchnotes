@@ -1,15 +1,18 @@
 using UnityEngine;
 using TMPro;
 using UnityEngine.SceneManagement;
+using UnityEngine.Rendering;
 using DG.Tweening;
 using System.Collections.Generic;
 using System;
 using System.Linq;
+using UnityEngine.Rendering.Universal;
 
 public class LevelHandler : MonoBehaviour
 {
     [SerializeField] private int lives;
     [SerializeField] private TMP_Text lives_label;
+    Vector3 default_size = Vector3.one;
 
     [Header("Checkpoint")]
     [SerializeField] private int checkpoint;
@@ -27,24 +30,61 @@ public class LevelHandler : MonoBehaviour
     [SerializeField] private TMP_Text debuff_text;
     [SerializeField] bool attempt_reset = false;
     bool looping = false;
+    int difficulty = 0;
     [SerializeField] bool scary = false;
     Vector3 start_pos;
     [SerializeField] Animator jumpscare_anim;
     [SerializeField] private Transform canvas;
 
+    [Header("VFX")]
+    [SerializeField] private Volume main_volume;
+    ColorAdjustments color_adj;
+
+
 
     [Header("Debuffs")]
     Dictionary<string, bool> debuffs = new Dictionary<string, bool>()
     {
-        {"ReducedGravity", false},
+        {"DoubleGravity", false},
         {"NoCheckpoints", false},
         {"5xSimulationSpeed", false},
         {"SuperZoom", false},
         {"SuperMassive", false},
-        {"SuperScary", false}
+        {"SuperScary", false},
+        {"PoopView", false}
     };
 
     Dictionary<string, Action> debuff_relations = new Dictionary<string, Action>();
+
+    void Awake()
+    {
+        UpdateLives();
+        lsc = GameObject.FindAnyObjectByType<LoadingScreenCore>();
+
+        debuff_relations.Add("DoubleGravity", ReduceGravity);
+        debuff_relations.Add("NoCheckpoints", RemoveCheckpoints);
+        debuff_relations.Add("5xSimulationSpeed", IncreaseSimSpeed);
+        debuff_relations.Add("SuperZoom", SuperZoom);
+        debuff_relations.Add("SuperMassive", IncreaseScale);
+        debuff_relations.Add("SuperScary", delegate {scary = true;});
+        debuff_relations.Add("PoopView", PoopView);
+    }
+
+    void Start()
+    {
+        start_pos = player_core.transform.position;
+        main_volume.profile.TryGet(out color_adj);
+        color_adj.active = false;
+    }
+
+    void EnableAll()
+    {
+        for (int i = 0; i < debuffs.Count; i++)
+        {
+            KeyValuePair<string, bool> t = debuffs.ElementAt(i);
+            debuffs[t.Key] = true;
+        }
+    }
 
     public void InterpretDebuffs()
     {
@@ -74,7 +114,10 @@ public class LevelHandler : MonoBehaviour
 
     void IncreaseScale()
     {
-        player_core.transform.localScale = Vector3.one * 3f;
+        default_size = Vector3.one * 3f;
+        player_core.transform.localScale = default_size;
+        player_core.dist = 5f;
+        player_core.move_speed = 15f;
     }
 
     void IncreaseSimSpeed()
@@ -84,7 +127,7 @@ public class LevelHandler : MonoBehaviour
 
     void ReduceGravity()
     {
-        Physics.gravity = new Vector3(0, -19.6f, 0);
+        Physics.gravity = new Vector3(0, -13.6f, 0);
     }
 
     void Update()
@@ -92,10 +135,16 @@ public class LevelHandler : MonoBehaviour
         if (Input.anyKeyDown && attempt_reset)
         {
             attempt_reset = false;
-            ResetGame();
             patchnote_anim.Play("DisableNotes");
             lsc.FakeLSC(lsc.transparent, null);
             looping = false;
+            ResetGame();
+        }
+
+        if (Input.GetKeyDown(KeyCode.M))
+        {
+            EnableAll();
+            InterpretDebuffs();
         }
 
         if (scary)
@@ -122,22 +171,13 @@ public class LevelHandler : MonoBehaviour
 
     public void AllowReset()
     {
-        Debug.Log("Allowing reset!");
         attempt_reset = true;
     }
 
 
-    void Awake()
+    void PoopView()
     {
-        UpdateLives();
-        lsc = GameObject.FindAnyObjectByType<LoadingScreenCore>();
-
-        debuff_relations.Add("ReducedGravity", ReduceGravity);
-        debuff_relations.Add("NoCheckpoints", RemoveCheckpoints);
-        debuff_relations.Add("5xSimulationSpeed", IncreaseSimSpeed);
-        debuff_relations.Add("SuperZoom", SuperZoom);
-        debuff_relations.Add("SuperMassive", IncreaseScale);
-        debuff_relations.Add("SuperScary", delegate {scary = true;});
+        color_adj.active = true;
     }
 
     void UpdateLives()
@@ -179,6 +219,9 @@ public class LevelHandler : MonoBehaviour
         }
         else
         {
+            Time.timeScale = 1f;
+            Physics.gravity = new Vector3(0, -9.8f, 0);
+
             SceneManager.LoadScene(SceneManager.GetActiveScene().name, LoadSceneMode.Single);
         }
     }
@@ -192,7 +235,7 @@ public class LevelHandler : MonoBehaviour
         player_core.player_rb.linearVelocity = Vector3.zero;
         player_core.player_rb.position = start_pos;
         player_core.player_rb.isKinematic = false;
-        player_core.transform.localScale = Vector3.one;
+        player_core.transform.localScale = default_size;
         player_core.jump_power = 17;
         camera_controller.ChangeState(CameraState.Tracking);
         
@@ -223,6 +266,8 @@ public class LevelHandler : MonoBehaviour
 
                 if (!t.Value)
                 {
+                    if (difficulty < 2 && t.Key == "SuperScary") continue;
+
                     debuff = t.Key;
                     debuffs[t.Key] = true;
                 }
@@ -249,6 +294,7 @@ public class LevelHandler : MonoBehaviour
 
         camera_controller.ChangeState(CameraState.Frozen);
         camera_controller.transform.DOMove(middle.position / Time.timeScale, 2f);
+        difficulty++;
 
         debuff_text.text = SelectRandomDebuff();
     }

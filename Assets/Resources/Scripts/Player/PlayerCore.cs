@@ -7,7 +7,7 @@ public class PlayerCore : MonoBehaviour
     public Rigidbody player_rb;
     [SerializeField] private PlayerStates player_state;
 
-    [SerializeField] private float move_speed;
+    public float move_speed;
     [SerializeField] private float max_speed;
 
     [Header("Dash")]
@@ -24,6 +24,7 @@ public class PlayerCore : MonoBehaviour
     [Header("Data")]
     [SerializeField] private Vector3 safe_pos;
     RigidbodyConstraints frozen;
+    public float dist;
 
 
     void Awake()
@@ -116,8 +117,8 @@ public class PlayerCore : MonoBehaviour
     void CheckGrounded()
     {
         if (!can_ground) return;
-        Vector3 char_left = RaycastAt(transform.position - new Vector3(transform.localScale.x / 2, 0f, 0f), -Vector3.up, 1f, ground_layer);
-        Vector3 char_right = RaycastAt(transform.position + new Vector3(transform.localScale.x / 2, 0f, 0f), -Vector3.up, 1f, ground_layer);
+        Vector3 char_left = RaycastAt(transform.position - new Vector3(transform.localScale.x / 2, 0f, 0f), -Vector3.up, dist, ground_layer);
+        Vector3 char_right = RaycastAt(transform.position + new Vector3(transform.localScale.x / 2, 0f, 0f), -Vector3.up, dist, ground_layer);
 
         if (char_left != Vector3.zero || char_right != Vector3.zero)
         {
