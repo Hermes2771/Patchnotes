@@ -17,20 +17,19 @@ public class PlayerCore : MonoBehaviour
 
     [Header("Jump")]
     public float jump_power;
+    int last_recall;
     bool can_ground = true;
     bool is_grounded;
     int ground_layer;
 
     [Header("Data")]
     [SerializeField] private Vector3 safe_pos;
-    RigidbodyConstraints frozen;
+    RigidbodyConstraints frozen = RigidbodyConstraints.FreezePositionY | RigidbodyConstraints.FreezePositionZ | RigidbodyConstraints.FreezeRotation;
     public float dist;
-
 
     void Awake()
     {
         ground_layer = 1 << LayerMask.NameToLayer("Ground");
-        frozen =  RigidbodyConstraints.FreezePositionY | RigidbodyConstraints.FreezePositionZ | RigidbodyConstraints.FreezeRotation;
     }
 
     void Update()
@@ -73,10 +72,12 @@ public class PlayerCore : MonoBehaviour
 
             if (move_dir.x > 0)
             {
+                Debug.Log("Enabling!");
                 player_animator.Play("DashRight");
             }
             else
             {
+                Debug.Log("Enabling!");
                 player_animator.Play("DashLeft");
             }
 
@@ -133,7 +134,14 @@ public class PlayerCore : MonoBehaviour
                 UnfreezeYPos();
             }
 
-            safe_pos = (char_left) == Vector3.zero ? char_right : char_left;
+            last_recall++;
+
+            if (last_recall > 360)
+            {
+                last_recall = 0;
+                safe_pos = (char_left) == Vector3.zero ? char_right : char_left;
+            }
+
             is_grounded = true;
         }
         else

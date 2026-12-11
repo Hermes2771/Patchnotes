@@ -10,6 +10,7 @@ public class SettingsHandler : MonoBehaviour
     [SerializeField] private GameObject main_panel;
     [SerializeField] private LoadingScreenCore lsc;
     static SettingsHandler instance;
+    public bool can_scare = true;
     bool is_open;
 
     [Header("Component References")]
@@ -72,6 +73,11 @@ public class SettingsHandler : MonoBehaviour
             instance = this;
             DontDestroyOnLoad(gameObject);
         }
+    }
+
+    public void ChangeSuperScary()
+    {
+        can_scare = !can_scare;
     }
 
     public void ToMainMenu()

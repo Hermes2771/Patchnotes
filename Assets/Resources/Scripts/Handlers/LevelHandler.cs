@@ -24,6 +24,7 @@ public class LevelHandler : MonoBehaviour
     [SerializeField] private PlayerCore player_core;
     [SerializeField] private AudioPlayer audio_player;
     [SerializeField] private CameraController camera_controller;
+    SettingsHandler settings_handler;
     LoadingScreenCore lsc;
 
     [Header("Patchnote UI")]
@@ -45,6 +46,8 @@ public class LevelHandler : MonoBehaviour
     Vignette vignette;
 
     [Header("Debuffs")]
+    [SerializeField] private Transform extra_lava;
+    [SerializeField] private Animator lava_wall;
     Dictionary<string, bool> debuffs = new Dictionary<string, bool>()
     {
         {"DoubleGravity", false},
@@ -56,7 +59,9 @@ public class LevelHandler : MonoBehaviour
         {"Grayscale", false},
         {"TunnelVision", false},
         {"SuperBouncy", false},
-        {"SuperSlippery", false}
+        {"SuperSlippery", false},
+        {"DoYouLikeLava?", false},
+        {"LookBehindYou", false}
     };
 
     Dictionary<string, Action> debuff_relations = new Dictionary<string, Action>();
@@ -64,18 +69,20 @@ public class LevelHandler : MonoBehaviour
 
     void Awake()
     {
-        ResetSceneDependents();
-        UpdateLives();
         start_pos = player_core.transform.position;
         lsc = GameObject.FindAnyObjectByType<LoadingScreenCore>();
+        settings_handler = GameObject.FindAnyObjectByType<SettingsHandler>();
+
+        ResetGame();
+        ResetSceneDependents();
+        RegisterDebuffs();
+        UpdateLives();
     }
 
     IEnumerator Start()
     {
         yield return new WaitForSeconds(0.5f);
         StartCoroutine(GetGraphics());
-        yield return new WaitForSeconds(0.5f);
-        RegisterDebuffs();
     }
 
     void RegisterDebuffs()
@@ -85,11 +92,13 @@ public class LevelHandler : MonoBehaviour
         debuff_relations.Add("Grayscale", Grayscale);
         debuff_relations.Add("TunnelVision", TunnelVisionView);
         debuff_relations.Add("SuperSlippery", delegate {ChangeFriction(0f);});
-        debuff_relations.Add("DoubleGravity", ReduceGravity);
+        debuff_relations.Add("DoubleGravity", IncreaseGravity);
         debuff_relations.Add("NoCheckpoints", RemoveCheckpoints);
         debuff_relations.Add("5xSimulationSpeed", IncreaseSimSpeed);
         debuff_relations.Add("SuperZoom", SuperZoom);
         debuff_relations.Add("SuperBouncy", delegate {ChangeBounciness(1f);});
+        debuff_relations.Add("DoYouLikeLava?", delegate {extra_lava.gameObject.SetActive(true);});
+        debuff_relations.Add("LookBehindYou", delegate {lava_wall.gameObject.SetActive(true); });
     }
 
 
@@ -161,7 +170,7 @@ public class LevelHandler : MonoBehaviour
         player_core.transform.localScale = default_size;
 
         player_core.dist = 5f;
-        player_core.move_speed = 0.8f;
+        player_core.move_speed = 1.5f;
     }
 
     void IncreaseSimSpeed()
@@ -169,7 +178,7 @@ public class LevelHandler : MonoBehaviour
         Time.timeScale = 5f;
     }
 
-    void ReduceGravity()
+    void IncreaseGravity()
     {
         Physics.gravity = new Vector3(0, -13.6f, 0);
     }
@@ -179,10 +188,17 @@ public class LevelHandler : MonoBehaviour
         if (Input.anyKeyDown && attempt_reset)
         {
             attempt_reset = false;
+            looping = false;
+
             patchnote_anim.Play("DisableNotes");
             lsc.FakeLSC(lsc.transparent, null);
-            looping = false;
+
             ResetGame();
+
+            if (lava_wall.gameObject.activeSelf)
+            {
+                lava_wall.Play("LavaWall");
+            }
         }
 
         if (Input.GetKeyDown(KeyCode.M))
@@ -191,7 +207,7 @@ public class LevelHandler : MonoBehaviour
             InterpretDebuffs();
         }
 
-        if (scary)
+        if (settings_handler.can_scare && scary)
         {
             float chance = 1f;
             float rand = UnityEngine.Random.Range(0f, 100f);
