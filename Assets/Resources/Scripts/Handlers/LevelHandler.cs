@@ -1,6 +1,5 @@
 using UnityEngine;
 using TMPro;
-using UnityEngine.SceneManagement;
 using UnityEngine.Rendering;
 using DG.Tweening;
 using System.Collections.Generic;
@@ -54,7 +53,7 @@ public class LevelHandler : MonoBehaviour
         {"NoCheckpoints", false},
         {"5xSimulationSpeed", false},
         {"SuperZoom", false},
-        {"SuperMassive", false},
+       // {"SuperMassive", false},
         {"SuperScary [SEIZURE-WARNING]", false},
         {"Grayscale", false},
         {"TunnelVision", false},
@@ -87,7 +86,7 @@ public class LevelHandler : MonoBehaviour
 
     void RegisterDebuffs()
     {
-        debuff_relations.Add("SuperMassive", IncreaseScale);
+       // debuff_relations.Add("SuperMassive", IncreaseScale);
         debuff_relations.Add("SuperScary [SEIZURE-WARNING]", delegate {scary = true;});
         debuff_relations.Add("Grayscale", Grayscale);
         debuff_relations.Add("TunnelVision", TunnelVisionView);
@@ -106,15 +105,13 @@ public class LevelHandler : MonoBehaviour
     {
         if (!main_volume.profile.TryGet(out color_adj) || !main_volume.profile.TryGet(out vignette))
         {
-            GetGraphics();
             yield return new WaitForSeconds(0.3f);
+            yield return StartCoroutine(GetGraphics());
+            yield break;
         }
-        else
-        {
-            Debug.Log("VFX references found.");
-            color_adj.active = false;
-            vignette.active = false;
-        }
+
+        color_adj.active = false;
+        vignette.active = false;
     }
 
     void EnableAll()
@@ -176,6 +173,7 @@ public class LevelHandler : MonoBehaviour
     void IncreaseSimSpeed()
     {
         Time.timeScale = 5f;
+        player_core.move_speed = 1.5f;
     }
 
     void IncreaseGravity()
@@ -201,17 +199,10 @@ public class LevelHandler : MonoBehaviour
             }
         }
 
-        if (Input.GetKeyDown(KeyCode.M))
-        {
-            EnableAll();
-            InterpretDebuffs();
-        }
-
         if (settings_handler.can_scare && scary)
         {
             float chance = 1f;
             float rand = UnityEngine.Random.Range(0f, 100f);
-            Debug.Log("Rand: " + rand);
 
             if (rand < chance)
             {
@@ -262,9 +253,9 @@ public class LevelHandler : MonoBehaviour
         return false;
     }
 
-    public void SubtractLife()
+    public void SubtractLife(int damage)
     {
-        lives--;
+        lives -= damage;
         audio_player.PlaySFX(Camera.main.transform.position, "LoseLife");
         player_core.player_rb.linearVelocity = Vector3.zero;
         
@@ -313,7 +304,9 @@ public class LevelHandler : MonoBehaviour
         player_core.player_rb.linearVelocity = Vector3.zero;
         player_core.player_rb.position = start_pos;
         player_core.player_rb.isKinematic = false;
+        player_core.safe_pos = start_pos;
         player_core.transform.localScale = default_size;
+
         player_core.jump_power = 17;
         camera_controller.ChangeState(CameraState.Tracking);
         
@@ -344,7 +337,7 @@ public class LevelHandler : MonoBehaviour
 
                 if (!t.Value)
                 {
-                    if (difficulty < 2 && t.Key == "SuperScary [SEIZURE-WARNING]") continue;
+                    if (difficulty < 2 && (t.Key == "SuperScary [SEIZURE-WARNING]" || t.Key == "LookBehindYou") ) continue;
 
                     debuff = t.Key;
                     debuffs[t.Key] = true;

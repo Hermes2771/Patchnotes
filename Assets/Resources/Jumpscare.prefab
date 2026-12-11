@@ -78,7 +78,7 @@ MonoBehaviour:
   m_UiScaleMode: 1
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
-  m_ReferenceResolution: {x: 800, y: 600}
+  m_ReferenceResolution: {x: 960, y: 540}
   m_ScreenMatchMode: 0
   m_MatchWidthOrHeight: 0
   m_PhysicalUnit: 3
@@ -157,10 +157,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 6690978239729111627}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -0.00078583}
-  m_SizeDelta: {x: 800, y: 464.3}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: -6.502411, y: -4.207489}
+  m_SizeDelta: {x: 67.973145, y: 55.638184}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7649517375820025537
 CanvasRenderer:

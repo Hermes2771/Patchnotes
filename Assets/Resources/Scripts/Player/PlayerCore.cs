@@ -1,6 +1,6 @@
 using UnityEngine;
 using System.Collections;
-using UnityEngine.SceneManagement;
+
 public enum PlayerStates {None, Frozen, FreeMove, Dashing}
 public class PlayerCore : MonoBehaviour
 {
@@ -23,7 +23,9 @@ public class PlayerCore : MonoBehaviour
     int ground_layer;
 
     [Header("Data")]
-    [SerializeField] private Vector3 safe_pos;
+    public Vector3 safe_pos;
+    int dash_right = Animator.StringToHash("DashRight");
+    int dash_left  = Animator.StringToHash("DashLeft");
     RigidbodyConstraints frozen = RigidbodyConstraints.FreezePositionY | RigidbodyConstraints.FreezePositionZ | RigidbodyConstraints.FreezeRotation;
     public float dist;
 
@@ -61,6 +63,7 @@ public class PlayerCore : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.LeftControl))
         {
             player_rb.linearVelocity = new Vector3(0f, -dash_power, 0f);
+            return;
         }
 
         if (Input.GetKeyDown(KeyCode.LeftShift) && player_state != PlayerStates.Dashing)
@@ -72,13 +75,11 @@ public class PlayerCore : MonoBehaviour
 
             if (move_dir.x > 0)
             {
-                Debug.Log("Enabling!");
-                player_animator.Play("DashRight");
+                player_animator.Play(dash_right);
             }
             else
             {
-                Debug.Log("Enabling!");
-                player_animator.Play("DashLeft");
+                player_animator.Play(dash_left);
             }
 
             player_state = PlayerStates.Dashing;
@@ -95,18 +96,16 @@ public class PlayerCore : MonoBehaviour
             StartCoroutine(JumpCooldown());
         }
 
-        if (Input.GetKeyDown(KeyCode.R))
+        if (move_dir != Vector3.zero)
         {
-            SceneManager.LoadScene(SceneManager.GetActiveScene().name, LoadSceneMode.Single);
-        }
-
-        if (is_grounded)
-        {
-            player_rb.AddForce(move_dir * move_speed, ForceMode.VelocityChange);
-        }
-        else if (!is_grounded && player_state != PlayerStates.Dashing)
-        {
-            player_rb.AddForce((move_dir * move_speed) / 5f, ForceMode.VelocityChange);
+            if (is_grounded)
+            {
+                player_rb.AddForce(move_dir * move_speed, ForceMode.VelocityChange);
+            }
+            else if (!is_grounded && player_state != PlayerStates.Dashing)
+            {
+                player_rb.AddForce((move_dir * move_speed) / 5f, ForceMode.VelocityChange);
+            }
         }
     }
 
@@ -153,7 +152,7 @@ public class PlayerCore : MonoBehaviour
     Vector3 RaycastAt(Vector3 pos, Vector3 dir, float dist, int layer)
     {
         RaycastHit ray;
-        Debug.DrawRay(pos, dir * dist, Color.red, 5f);
+       // Debug.DrawRay(pos, dir * dist, Color.red, 5f);
         
 
         if (Physics.Raycast(pos, dir, out ray, dist, layer))
