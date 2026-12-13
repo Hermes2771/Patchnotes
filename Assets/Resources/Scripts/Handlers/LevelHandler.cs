@@ -1,23 +1,26 @@
 using UnityEngine;
-using TMPro;
 using UnityEngine.Rendering;
+
+using TMPro;
 using DG.Tweening;
-using System.Collections.Generic;
+
 using System;
 using System.Linq;
 using System.Collections;
+using System.Collections.Generic;
+
 using UnityEngine.Rendering.Universal;
 
 public class LevelHandler : MonoBehaviour
 {
-    [SerializeField] private int lives;
     [SerializeField] private TMP_Text lives_label;
-    Vector3 default_size = Vector3.one;
+
 
     [Header("Checkpoint")]
     [SerializeField] private int checkpoint;
     [SerializeField] private List<CheckpointCode> checkpoints = new List<CheckpointCode>();
     CheckpointCode curr_checkpoint;
+
 
     [Header("Component References")]
     [SerializeField] private PlayerCore player_core;
@@ -25,6 +28,7 @@ public class LevelHandler : MonoBehaviour
     [SerializeField] private CameraController camera_controller;
     SettingsHandler settings_handler;
     LoadingScreenCore lsc;
+
 
     [Header("Patchnote UI")]
     [SerializeField] private Animator patchnote_anim;
@@ -35,14 +39,22 @@ public class LevelHandler : MonoBehaviour
     int difficulty = 0;
     [SerializeField] bool scary = false;
 
-    Vector3 start_pos;
+
+    [Header("UI")]
+    [SerializeField] private Transform canvas; // Main canvas for all UI
     [SerializeField] Animator jumpscare_anim;
-    [SerializeField] private Transform canvas;
+
 
     [Header("VFX")]
     [SerializeField] private Volume main_volume;
     ColorAdjustments color_adj;
     Vignette vignette;
+
+
+    [Header("Player Data")]
+    PlayerClass player_class = new PlayerClass(Vector3.one, 0.6f, 17f, 3, 3);
+    Vector3 origin;
+
 
     [Header("Debuffs")]
     [SerializeField] private Transform extra_lava;
@@ -68,7 +80,7 @@ public class LevelHandler : MonoBehaviour
 
     void Awake()
     {
-        start_pos = player_core.transform.position;
+        origin = player_core.transform.position;
         lsc = GameObject.FindAnyObjectByType<LoadingScreenCore>();
         settings_handler = GameObject.FindAnyObjectByType<SettingsHandler>();
 
@@ -86,7 +98,6 @@ public class LevelHandler : MonoBehaviour
 
     void RegisterDebuffs()
     {
-       // debuff_relations.Add("SuperMassive", IncreaseScale);
         debuff_relations.Add("SuperScary [SEIZURE-WARNING]", delegate {scary = true;});
         debuff_relations.Add("Grayscale", Grayscale);
         debuff_relations.Add("TunnelVision", TunnelVisionView);
@@ -112,16 +123,11 @@ public class LevelHandler : MonoBehaviour
 
         color_adj.active = false;
         vignette.active = false;
+
+        yield return new WaitForSeconds(2f); // Allow extra time for loading
+        lsc.BeginFade();
     }
 
-    void EnableAll()
-    {
-        for (int i = 0; i < debuffs.Count; i++)
-        {
-            KeyValuePair<string, bool> t = debuffs.ElementAt(i);
-            debuffs[t.Key] = true;
-        }
-    }
 
     public void InterpretDebuffs()
     {
@@ -161,19 +167,10 @@ public class LevelHandler : MonoBehaviour
     }
 
 
-    void IncreaseScale()
-    {
-        default_size = Vector3.one * 3f;
-        player_core.transform.localScale = default_size;
-
-        player_core.dist = 5f;
-        player_core.move_speed = 1.5f;
-    }
-
     void IncreaseSimSpeed()
     {
         Time.timeScale = 5f;
-        player_core.move_speed = 1.5f;
+        player_class.bonus_speed += 1f;
     }
 
     void IncreaseGravity()
@@ -211,7 +208,6 @@ public class LevelHandler : MonoBehaviour
         }
     }
 
-
     void CreateJumpscare()
     {
         Animator jumpscare = Instantiate(jumpscare_anim);
@@ -219,12 +215,10 @@ public class LevelHandler : MonoBehaviour
         audio_player.PlaySFX(Camera.main.transform.position, "Cough");
     }
 
-
     public void AllowReset()
     {
         attempt_reset = true;
     }
-
 
     void Grayscale()
     {
@@ -238,7 +232,7 @@ public class LevelHandler : MonoBehaviour
 
     void UpdateLives()
     {
-        lives_label.text = "Lives: " + lives.ToString();
+        lives_label.text = "Lives: " + player_class.lives.ToString();
     }
 
     public bool UpdateCheckpoint(int new_count, CheckpointCode point)
@@ -255,12 +249,12 @@ public class LevelHandler : MonoBehaviour
 
     public void SubtractLife(int damage)
     {
-        lives -= damage;
+        player_class.lives -= damage;
         audio_player.PlaySFX(Camera.main.transform.position, "LoseLife");
         player_core.player_rb.linearVelocity = Vector3.zero;
         
 
-        if (lives > 0)
+        if (player_class.lives > 0)
         {
             UpdateLives();
 
@@ -291,7 +285,6 @@ public class LevelHandler : MonoBehaviour
     void ResetGame()
     {
         checkpoint = 0;
-        lives = 3;
         curr_checkpoint = null;
 
         for (int i = 0; i < checkpoints.Count; i++)
@@ -299,17 +292,10 @@ public class LevelHandler : MonoBehaviour
             checkpoints[i].Disable();
         }
 
-        UpdateLives();
-
-        player_core.player_rb.linearVelocity = Vector3.zero;
-        player_core.player_rb.position = start_pos;
-        player_core.player_rb.isKinematic = false;
-        player_core.safe_pos = start_pos;
-        player_core.transform.localScale = default_size;
-
-        player_core.jump_power = 17;
+        player_core.ResetToStart(origin);
+        player_class.UpdatePlayerStats(player_core);
         camera_controller.ChangeState(CameraState.Tracking);
-        
+        UpdateLives();
     }
 
     string SelectRandomDebuff()

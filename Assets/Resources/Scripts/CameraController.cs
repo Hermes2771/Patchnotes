@@ -1,6 +1,6 @@
 using UnityEngine;
 using DG.Tweening;
-public enum CameraState {None, Frozen, Tracking};
+
 public class CameraController : MonoBehaviour
 {
     [SerializeField] private Transform target;

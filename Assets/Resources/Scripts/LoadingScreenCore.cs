@@ -24,7 +24,7 @@ public class LoadingScreenCore : MonoBehaviour
 
         transparent = new Color(main_image.color.r, main_image.color.g, main_image.color.b, 0);
         original = new Color(main_image.color.r, main_image.color.g, main_image.color.b, 1);
-        on_finish.AddListener(BeginFade);
+      //  on_finish.AddListener(BeginFade);
         
         //LoadScene("GameScene");
     }

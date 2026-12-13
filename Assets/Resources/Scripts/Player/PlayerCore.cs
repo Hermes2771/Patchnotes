@@ -1,7 +1,6 @@
 using UnityEngine;
 using System.Collections;
 
-public enum PlayerStates {None, Frozen, FreeMove, Dashing}
 public class PlayerCore : MonoBehaviour
 {
     public Rigidbody player_rb;
@@ -17,10 +16,10 @@ public class PlayerCore : MonoBehaviour
 
     [Header("Jump")]
     public float jump_power;
-    int last_recall;
-    bool can_ground = true;
-    bool is_grounded;
-    int ground_layer;
+    int last_recall; // Time since last recall
+    bool can_ground = true; // If the player CAN be grounded
+    bool is_grounded; // If the player is currently grounded
+    int ground_layer = 8;
 
     [Header("Data")]
     public Vector3 safe_pos;
@@ -29,10 +28,6 @@ public class PlayerCore : MonoBehaviour
     RigidbodyConstraints frozen = RigidbodyConstraints.FreezePositionY | RigidbodyConstraints.FreezePositionZ | RigidbodyConstraints.FreezeRotation;
     public float dist;
 
-    void Awake()
-    {
-        ground_layer = 1 << LayerMask.NameToLayer("Ground");
-    }
 
     void Update()
     {
@@ -117,6 +112,12 @@ public class PlayerCore : MonoBehaviour
     void UnfreezeYPos()
     {
         player_rb.constraints = RigidbodyConstraints.FreezeRotation | RigidbodyConstraints.FreezePositionZ;
+    }
+
+    public void ResetToStart(Vector3 origin)
+    {
+        transform.position = origin;
+        player_rb.linearVelocity = Vector3.zero;
     }
 
     void CheckGrounded()
