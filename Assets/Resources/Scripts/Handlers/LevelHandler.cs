@@ -24,9 +24,9 @@ public class LevelHandler : MonoBehaviour
 
 
     [Header("Checkpoint")]
-    [SerializeField] private int checkpoint;
+    [SerializeField] private int curr_checkpoint;
     [SerializeField] private List<CheckpointCode> checkpoints = new List<CheckpointCode>();
-    CheckpointCode curr_checkpoint;
+    CheckpointCode checkpoint_data;
 
     [Header("Events")]
     public UnityEvent on_start = new UnityEvent();
@@ -45,7 +45,6 @@ public class LevelHandler : MonoBehaviour
     [SerializeField] private TMP_Text debuff_text;
     [SerializeField] private TMP_Text debuffs_list;
     [SerializeField] bool attempt_reset = false;
-    bool looping = false;
     int difficulty = 0;
     [SerializeField] bool scary = false;
 
@@ -99,18 +98,15 @@ public class LevelHandler : MonoBehaviour
         UpdateLives();
 
         InputSystem.onAnyButtonPress.Call(control => { InputResetGame(); });
+
+        UpdateHandler update_handler = GameObject.FindAnyObjectByType<UpdateHandler>();
+        update_handler.RegisterUpdate(AttemptJumpscare);
     }
 
     IEnumerator Start()
     {
         yield return new WaitForSeconds(0.5f);
         StartCoroutine(GetGraphics());
-    }
-
-    void Update()
-    {
-        //InputResetGame();
-        AttemptJumpscare();
     }
 
     void RegisterDebuffs()
@@ -211,7 +207,6 @@ public class LevelHandler : MonoBehaviour
         if (attempt_reset)
         {
             attempt_reset = false;
-            looping = false;
 
             patchnote_anim.Play("DisableNotes");
             lsc.FakeLSC(lsc.transparent, null);
@@ -287,10 +282,10 @@ public class LevelHandler : MonoBehaviour
 
     public bool UpdateCheckpoint(int new_count, CheckpointCode point)
     {
-        if (new_count > checkpoint)
+        if (new_count > curr_checkpoint)
         {
-            checkpoint = new_count;
-            curr_checkpoint = point;
+            curr_checkpoint = new_count;
+            checkpoint_data = point;
             return true;
         }
 
@@ -308,9 +303,9 @@ public class LevelHandler : MonoBehaviour
         {
             UpdateLives();
 
-            if (checkpoint > 0)
+            if (curr_checkpoint > 0)
             {
-                curr_checkpoint.TeleportToCheckpoint(player_core.player_rb);
+                checkpoint_data.TeleportToCheckpoint(player_core.player_rb);
             }
             else
             {
@@ -339,8 +334,8 @@ public class LevelHandler : MonoBehaviour
     /// </summary>
     void ResetGame()
     {
-        checkpoint = 0;
-        curr_checkpoint = null;
+        curr_checkpoint = 0;
+        checkpoint_data = null;
 
         for (int i = 0; i < checkpoints.Count; i++)
         {
@@ -405,9 +400,8 @@ public class LevelHandler : MonoBehaviour
     /// <param name="middle"></param>
     public void LoopGame(Rigidbody rb, Transform middle)
     {
-        if (looping) return;
+        if (rb.isKinematic) return;
 
-        looping = true;
         Transform player_transform = rb.transform;
         GetPreviousDebuffs();
 

@@ -19,7 +19,7 @@ public class KillBox : MonoBehaviour
 
     IEnumerator BeginCD()
     {
-        yield return new WaitForSecondsRealtime(0.4f);
+        yield return new WaitForSecondsRealtime(0.6f);
         on_cooldown = false;
     }
 }

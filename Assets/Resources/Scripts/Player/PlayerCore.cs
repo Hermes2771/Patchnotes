@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections;
+using System;
 
 public class PlayerCore : MonoBehaviour
 {
@@ -28,13 +29,27 @@ public class PlayerCore : MonoBehaviour
     RigidbodyConstraints frozen = RigidbodyConstraints.FreezePositionY | RigidbodyConstraints.FreezePositionZ | RigidbodyConstraints.FreezeRotation;
     public float dist;
 
+    void Start()
+    {
+        try
+        {
+            UpdateHandler update_handler = GameObject.FindAnyObjectByType<UpdateHandler>();
+            update_handler.RegisterUpdate(Updates);
+            update_handler.RegisterFUpdate(FixedUpdates);
+        }
+        catch (Exception)
+        {
+            Debug.Log("Failed to set up updates!");
+            Start();
+        }
+    }
 
-    void Update()
+    void Updates()
     {
         PlayerInputs();
     }
 
-    void FixedUpdate()
+    void FixedUpdates()
     {
         CheckGrounded();
     }

@@ -11,8 +11,6 @@ public class IntroCode : MonoBehaviour
     {
         if (can_load)
         {
-            Debug.Log("Can press!");
-
             if (Keyboard.current.anyKey.wasPressedThisFrame)
             {
                 can_load = false;

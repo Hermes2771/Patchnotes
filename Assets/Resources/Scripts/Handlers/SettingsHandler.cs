@@ -10,6 +10,7 @@ public class SettingsHandler : MonoBehaviour
     [Header("UI References")]
     [SerializeField] private GameObject main_panel;
     [SerializeField] private LoadingScreenCore lsc;
+    [SerializeField] private UpdateHandler update_handler;
     static SettingsHandler instance;
     public bool can_scare = true;
     bool is_open;
@@ -45,9 +46,11 @@ public class SettingsHandler : MonoBehaviour
 
         UpdateVolume("SFXVolume", sfx_slider.value);
         UpdateVolume("MusicVolume", music_slider.value);
+
+        update_handler.RegisterUpdate(Updates);
     }
 
-    void Update()
+    void Updates()
     {
         if (Input.GetKeyDown(KeyCode.Escape))
         {
