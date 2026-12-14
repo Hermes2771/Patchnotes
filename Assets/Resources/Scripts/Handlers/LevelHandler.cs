@@ -1,5 +1,7 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.Rendering;
+using UnityEngine.Events;
 
 using TMPro;
 using DG.Tweening;
@@ -10,6 +12,11 @@ using System.Collections;
 using System.Collections.Generic;
 
 using UnityEngine.Rendering.Universal;
+using UnityEngine.InputSystem.Utilities;
+
+/// <summary>
+/// TO DO
+/// </summary>
 
 public class LevelHandler : MonoBehaviour
 {
@@ -20,6 +27,9 @@ public class LevelHandler : MonoBehaviour
     [SerializeField] private int checkpoint;
     [SerializeField] private List<CheckpointCode> checkpoints = new List<CheckpointCode>();
     CheckpointCode curr_checkpoint;
+
+    [Header("Events")]
+    public UnityEvent on_start = new UnityEvent();
 
 
     [Header("Component References")]
@@ -65,7 +75,6 @@ public class LevelHandler : MonoBehaviour
         {"NoCheckpoints", false},
         {"5xSimulationSpeed", false},
         {"SuperZoom", false},
-       // {"SuperMassive", false},
         {"SuperScary [SEIZURE-WARNING]", false},
         {"Grayscale", false},
         {"TunnelVision", false},
@@ -88,12 +97,20 @@ public class LevelHandler : MonoBehaviour
         ResetSceneDependents();
         RegisterDebuffs();
         UpdateLives();
+
+        InputSystem.onAnyButtonPress.Call(control => { InputResetGame(); });
     }
 
     IEnumerator Start()
     {
         yield return new WaitForSeconds(0.5f);
         StartCoroutine(GetGraphics());
+    }
+
+    void Update()
+    {
+        //InputResetGame();
+        AttemptJumpscare();
     }
 
     void RegisterDebuffs()
@@ -108,7 +125,7 @@ public class LevelHandler : MonoBehaviour
         debuff_relations.Add("SuperZoom", SuperZoom);
         debuff_relations.Add("SuperBouncy", delegate {ChangeBounciness(1f);});
         debuff_relations.Add("DoYouLikeLava?", delegate {extra_lava.gameObject.SetActive(true);});
-        debuff_relations.Add("LookBehindYou", delegate {lava_wall.gameObject.SetActive(true); });
+        debuff_relations.Add("LookBehindYou", LavaWall);
     }
 
 
@@ -140,6 +157,12 @@ public class LevelHandler : MonoBehaviour
                 debuff_relations[curr.Key].Invoke();
             }
         }
+    }
+
+    void LavaWall()
+    {
+        lava_wall.gameObject.SetActive(true); on_start.AddListener(delegate {lava_wall.Play("LavaWall");});
+        on_start.AddListener(delegate {lava_wall.Play("LavaWall");});
     }
 
     void SuperZoom()
@@ -178,9 +201,14 @@ public class LevelHandler : MonoBehaviour
         Physics.gravity = new Vector3(0, -13.6f, 0);
     }
 
-    void Update()
+
+    /// <summary>
+    /// Checks for user inputs and then resets the game if any key is pressed
+    /// <para> Only runs when the player is in the new debuff screen </para<
+    /// </summary>
+    void InputResetGame()
     {
-        if (Input.anyKeyDown && attempt_reset)
+        if (attempt_reset)
         {
             attempt_reset = false;
             looping = false;
@@ -188,14 +216,29 @@ public class LevelHandler : MonoBehaviour
             patchnote_anim.Play("DisableNotes");
             lsc.FakeLSC(lsc.transparent, null);
 
-            ResetGame();
-
-            if (lava_wall.gameObject.activeSelf)
-            {
-                lava_wall.Play("LavaWall");
-            }
+            on_start.Invoke();
         }
+    }
 
+    IEnumerator DelayAction(UnityAction action, float delay)
+    {
+        yield return new WaitForSeconds(delay);
+
+        try
+        {
+            action.Invoke();
+        }
+        catch (Exception)
+        {
+            Debug.Log("Error occured in DelayAction, LevelHandler.");
+        }
+    }
+
+    /// <summary>
+    /// Roll a random number and jumpscare the player if in a certain range
+    /// </summary>
+    void AttemptJumpscare()
+    {
         if (settings_handler.can_scare && scary)
         {
             float chance = 1f;
@@ -208,6 +251,9 @@ public class LevelHandler : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Creates a jumpscare (canvas) and runs its animations
+    /// </summary>
     void CreateJumpscare()
     {
         Animator jumpscare = Instantiate(jumpscare_anim);
@@ -215,6 +261,10 @@ public class LevelHandler : MonoBehaviour
         audio_player.PlaySFX(Camera.main.transform.position, "Cough");
     }
 
+    /// <summary>
+    /// Allow the game to reset
+    /// <para> Ran in an animation event. Do not delete. </para>
+    /// </summary>
     public void AllowReset()
     {
         attempt_reset = true;
@@ -282,6 +332,11 @@ public class LevelHandler : MonoBehaviour
         ChangeBounciness(0f);
     }
 
+
+    /// <summary>
+    /// Resets the game.
+    /// <para> Resets all checkpoints, sets player position back to start, updates lives. </para>
+    /// </summary>
     void ResetGame()
     {
         checkpoint = 0;
@@ -293,11 +348,18 @@ public class LevelHandler : MonoBehaviour
         }
 
         player_core.ResetToStart(origin);
+        player_core.player_rb.isKinematic = false;
+
         player_class.UpdatePlayerStats(player_core);
         camera_controller.ChangeState(CameraState.Tracking);
         UpdateLives();
     }
 
+    /// <summary>
+    /// Selects a random debuff. Ran in the patchnotes screen.
+    /// <para> Selects a random debuff; checks if it is available and restarts the game. Otherwise, repeat until available. </para>
+    /// </summary>
+    /// <returns></returns>
     string SelectRandomDebuff()
     {
         bool completed = true;
@@ -334,6 +396,13 @@ public class LevelHandler : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Allows the game to loop through debuffs / restart
+    /// <para> Plays player animations & UI Animations</para>
+    /// <para> Selects a random debuff, secretly resets the game behind player view. </para>
+    /// </summary>
+    /// <param name="rb"></param>
+    /// <param name="middle"></param>
     public void LoopGame(Rigidbody rb, Transform middle)
     {
         if (looping) return;
@@ -350,9 +419,10 @@ public class LevelHandler : MonoBehaviour
 
         camera_controller.ChangeState(CameraState.Frozen);
         camera_controller.transform.DOMove(middle.position / Time.timeScale, 2f);
-        difficulty++;
 
-        debuff_text.text = SelectRandomDebuff();
+        difficulty++; // Increment difficulty so harder debuffs are available.
+        debuff_text.text = SelectRandomDebuff(); // Selects a random debuff
+        StartCoroutine(DelayAction(ResetGame, 1.5f)); // Delay, otherwise overrided by animation.
     }
 
     void GetPreviousDebuffs()

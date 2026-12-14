@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class IntroCode : MonoBehaviour
 {
@@ -8,17 +9,20 @@ public class IntroCode : MonoBehaviour
 
     void Update()
     {
-        if (Input.anyKeyDown && can_load)
+        if (can_load)
         {
-            Debug.Log("Pressed!");
-            can_load = false;
-            lsc.LoadScene("GameScene");
+            Debug.Log("Can press!");
+
+            if (Keyboard.current.anyKey.wasPressedThisFrame)
+            {
+                can_load = false;
+                lsc.LoadScene("GameScene");
+            }
         }
     }
 
     public void AllowKeypress()
     {
-        Debug.Log("Invoking!");
         can_load = true;
     }
 }
