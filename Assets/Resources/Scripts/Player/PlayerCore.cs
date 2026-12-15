@@ -132,7 +132,6 @@ public class PlayerCore : MonoBehaviour
     public void ResetToStart(Vector3 origin)
     {
         transform.position = origin;
-        player_rb.linearVelocity = Vector3.zero;
     }
 
     void CheckGrounded()

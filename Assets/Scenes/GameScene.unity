@@ -2476,7 +2476,7 @@ Transform:
   m_GameObject: {fileID: 230945015}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.958, z: 0}
+  m_LocalPosition: {x: 321.66, y: 13.93, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -5228,26 +5228,28 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d0ac9cf0e2b11e24e9448688669653da, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  lives: 3
   lives_label: {fileID: 546049725}
-  checkpoint: 0
+  curr_checkpoint: 0
   checkpoints:
   - {fileID: 477512708}
   - {fileID: 1364221610}
+  on_start:
+    m_PersistentCalls:
+      m_Calls: []
   player_core: {fileID: 230945021}
   audio_player: {fileID: 1497376102}
   camera_controller: {fileID: 330585548}
+  event_handler: {fileID: 1915813149}
   patchnote_anim: {fileID: 1806365571}
   debuff_text: {fileID: 461475111}
   debuffs_list: {fileID: 1327617864}
   attempt_reset: 0
   scary: 0
-  jumpscare_anim: {fileID: 3535952664288080597, guid: 39b27bd1133c35f4281d3d4fee9aba0a, type: 3}
   canvas: {fileID: 821444177}
+  jumpscare_anim: {fileID: 3535952664288080597, guid: 39b27bd1133c35f4281d3d4fee9aba0a, type: 3}
   main_volume: {fileID: 832575518}
-  extra_lava: {fileID: 1603213805}
-  lava_wall: {fileID: 71196516}
-  players_mat: {fileID: 13400000, guid: cba840f8d66638b48b33b6761e13be47, type: 2}
+  color_adj: {fileID: 0}
+  vignette: {fileID: 0}
 --- !u!4 &729592100
 Transform:
   m_ObjectHideFlags: 0
@@ -5260,7 +5262,8 @@ Transform:
   m_LocalPosition: {x: 10.359368, y: 3.247532, z: 0.24876976}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1915813148}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &766179778
@@ -20143,7 +20146,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -361.74, y: 28.815357, z: -25.766832}
-  m_LocalScale: {x: 387.92017, y: 774.2447, z: 1}
+  m_LocalScale: {x: 387.92017, y: 774.2447, z: 6.8967195}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 71196515}
@@ -20514,8 +20517,8 @@ MonoBehaviour:
   on_finish:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 729592099}
-        m_TargetAssemblyTypeName: LevelHandler, Assembly-CSharp
+      - m_Target: {fileID: 1915813149}
+        m_TargetAssemblyTypeName: EventHandler, Assembly-CSharp
         m_MethodName: InterpretDebuffs
         m_Mode: 1
         m_Arguments:
@@ -20538,6 +20541,9 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+  on_inter:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &1860481073
 GameObject:
   m_ObjectHideFlags: 0
@@ -20646,6 +20652,55 @@ Transform:
   m_Children: []
   m_Father: {fileID: 443340549}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1915813147
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1915813148}
+  - component: {fileID: 1915813149}
+  m_Layer: 0
+  m_Name: EventHandler
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1915813148
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1915813147}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 46.810886, y: -26.629139, z: -61.5683}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 729592100}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1915813149
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1915813147}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a70a19143b627742978353be6093eb2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  extra_lava: {fileID: 1603213805}
+  lava_wall: {fileID: 71196516}
+  players_mat: {fileID: 13400000, guid: cba840f8d66638b48b33b6761e13be47, type: 2}
+  level_handler: {fileID: 729592099}
+  camera_controller: {fileID: 330585548}
 --- !u!1 &1945621979
 GameObject:
   m_ObjectHideFlags: 0
