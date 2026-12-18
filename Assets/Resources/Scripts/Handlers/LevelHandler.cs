@@ -7,21 +7,15 @@ using TMPro;
 using DG.Tweening;
 
 using System;
-using System.Linq;
 using System.Collections;
 using System.Collections.Generic;
 
 using UnityEngine.Rendering.Universal;
 using UnityEngine.InputSystem.Utilities;
 
-/// <summary>
-/// TO DO
-/// </summary>
-
 public class LevelHandler : MonoBehaviour
 {
     [SerializeField] private TMP_Text lives_label;
-
 
     [Header("Checkpoint")]
     [SerializeField] private int curr_checkpoint;
@@ -48,6 +42,7 @@ public class LevelHandler : MonoBehaviour
     [SerializeField] bool attempt_reset = false;
     int difficulty = 0;
     public bool scary;
+    bool given_debuff = false;
 
 
     [Header("UI")]
@@ -69,8 +64,24 @@ public class LevelHandler : MonoBehaviour
     void Awake()
     {
         origin = player_core.transform.position;
-        lsc = GameObject.FindAnyObjectByType<LoadingScreenCore>();
-        settings_handler = GameObject.FindAnyObjectByType<SettingsHandler>();
+        
+        try
+        {
+            lsc = GameObject.FindAnyObjectByType<LoadingScreenCore>();
+        }
+        catch (Exception)
+        {
+            Debug.Log("Issue getting LSC.");
+        }
+
+        try
+        {
+            settings_handler = GameObject.FindAnyObjectByType<SettingsHandler>();
+        }
+        catch (Exception)
+        {
+            Debug.Log("Issue getting settings handler.");
+        }
 
         ResetGame();
         ResetSceneDependents();
@@ -79,9 +90,6 @@ public class LevelHandler : MonoBehaviour
         scary = false;
 
         InputSystem.onAnyButtonPress.Call(control => { InputResetGame(); });
-
-        UpdateHandler update_handler = GameObject.FindAnyObjectByType<UpdateHandler>();
-        update_handler.RegisterUpdate(AttemptJumpscare);
     }
 
     IEnumerator Start()
@@ -92,6 +100,7 @@ public class LevelHandler : MonoBehaviour
 
     IEnumerator GetGraphics()
     {
+        Debug.Log("Getting graphics!");
         if (!main_volume.profile.TryGet(out color_adj) || !main_volume.profile.TryGet(out vignette))
         {
             yield return new WaitForSeconds(0.3f);
@@ -106,6 +115,11 @@ public class LevelHandler : MonoBehaviour
         lsc.BeginFade();
     }
 
+    public void RegisterJumpscares()
+    {
+        GameObject.FindAnyObjectByType<UpdateHandler>().RegisterUpdate(AttemptJumpscare);
+    }
+
     /// <summary>
     /// Checks for user inputs and then resets the game if any key is pressed
     /// <para> Only runs when the player is in the new debuff screen </para<
@@ -114,26 +128,14 @@ public class LevelHandler : MonoBehaviour
     {
         if (attempt_reset)
         {
+            ResetGame();
             attempt_reset = false;
 
             patchnote_anim.Play("DisableNotes");
             lsc.FakeLSC(lsc.transparent, null);
 
             on_start.Invoke();
-        }
-    }
-
-    IEnumerator DelayAction(UnityAction action, float delay)
-    {
-        yield return new WaitForSecondsRealtime(delay);
-
-        try
-        {
-            action.Invoke();
-        }
-        catch (Exception)
-        {
-            Debug.Log("Error occured in DelayAction, LevelHandler.");
+            given_debuff = false;
         }
     }
 
@@ -191,6 +193,11 @@ public class LevelHandler : MonoBehaviour
         return false;
     }
 
+    public void UpdateDebuffsText(string new_text)
+    {
+        debuffs_list.text = new_text;
+    }
+
     public void SubtractLife(int damage)
     {
         player_class.lives -= damage;
@@ -231,8 +238,10 @@ public class LevelHandler : MonoBehaviour
     /// Resets the game.
     /// <para> Resets all checkpoints, sets player position back to start, updates lives. </para>
     /// </summary>
-    void ResetGame()
+    public void ResetGame()
     {
+        player_core.ResetToStart(origin);
+        
         curr_checkpoint = 0;
         checkpoint_data = null;
 
@@ -240,9 +249,6 @@ public class LevelHandler : MonoBehaviour
         {
             checkpoints[i].Disable();
         }
-
-        player_core.ResetToStart(origin);
-        player_core.player_rb.isKinematic = false;
 
         player_class.UpdatePlayerStats(player_core);
         camera_controller.ChangeState(CameraState.Tracking);
@@ -259,27 +265,21 @@ public class LevelHandler : MonoBehaviour
     /// <param name="middle"></param>
     public void LoopGame(Rigidbody rb, Transform middle)
     {
-        if (rb.isKinematic) return;
+        if (given_debuff) return;
+        given_debuff = true; // Debounce
 
-        Transform player_transform = rb.transform;
-        event_handler.GetPreviousDebuffs();
-
+        // Player Animations
         rb.isKinematic = true;
-        player_transform.DOScale(Vector3.zero, 0.5f);
-        player_transform.DOMove(middle.position, 0.3f);
+        rb.transform.DOScale(Vector3.zero, 0.5f).SetUpdate(true);
+        rb.transform.DOMove(middle.position, 0.3f).SetUpdate(true);
 
+        // Camera Animations
+        camera_controller.ChangeState(CameraState.Frozen);
+        camera_controller.transform.DOMove(middle.position, 2f).SetUpdate(true);
         lsc.FakeLSC(lsc.original, delegate {patchnote_anim.Play("NewDebuff"); });
 
-        camera_controller.ChangeState(CameraState.Frozen);
-        camera_controller.transform.DOMove(middle.position / Time.timeScale, 2f);
-
         difficulty++; // Increment difficulty so harder debuffs are available.
+        event_handler.GetPreviousDebuffs();
         debuff_text.text = event_handler.SelectRandomDebuff(difficulty); // Selects a random debuff
-        StartCoroutine(DelayAction(ResetGame, 1.5f)); // Delay, otherwise overrided by animation.
-    }
-
-    public void UpdateDebuffsText(string new_text)
-    {
-        debuffs_list.text = new_text;
     }
 }

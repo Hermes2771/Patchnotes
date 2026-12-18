@@ -1,29 +1,13 @@
 using UnityEngine;
-using System.Linq;
 using System.Collections.Generic;
-using System;
 
 public class EventHandler : MonoBehaviour
 {
     [Header("Debuffs")]
     [SerializeField] private Transform extra_lava;
     [SerializeField] private Animator lava_wall;
-    Dictionary<string, bool> debuffs = new Dictionary<string, bool>()
-    {
-        {"DoubleGravity", false},
-        {"NoCheckpoints", false},
-        {"5xSimulationSpeed", false},
-        {"SuperZoom", false},
-        {"SuperScary [SEIZURE-WARNING]", false},
-        {"Grayscale", false},
-        {"TunnelVision", false},
-        {"SuperBouncy", false},
-        {"SuperSlippery", false}, 
-        {"DoYouLikeLava?", false},
-        {"LookBehindYou", false} 
-    };
 
-    Dictionary<string, Action> debuff_relations = new Dictionary<string, Action>();
+    List<DeveloperEvent> debuffs = new List<DeveloperEvent>();
 
     [Header("Component References")]
     [SerializeField] private PhysicsMaterial players_mat;
@@ -36,32 +20,29 @@ public class EventHandler : MonoBehaviour
     {
         RegisterDebuffs();
     }
-    
 
     void RegisterDebuffs()
     {
-        debuff_relations.Add("SuperScary [SEIZURE-WARNING]", delegate {level_handler.scary = true;});
-        debuff_relations.Add("Grayscale", Grayscale);
-        debuff_relations.Add("TunnelVision", TunnelVisionView);
-        debuff_relations.Add("SuperSlippery", delegate {ChangeFriction(0f);});
-        debuff_relations.Add("DoubleGravity", IncreaseGravity);
-        debuff_relations.Add("NoCheckpoints", RemoveCheckpoints);
-        debuff_relations.Add("5xSimulationSpeed", IncreaseSimSpeed);
-        debuff_relations.Add("SuperZoom", SuperZoom);
-        debuff_relations.Add("SuperBouncy", delegate {ChangeBounciness(1f);});
-        debuff_relations.Add("DoYouLikeLava?", delegate {extra_lava.gameObject.SetActive(true);});
-        debuff_relations.Add("LookBehindYou", LavaWall); 
+        debuffs.Add(new DeveloperEvent("SuperScary", DeveloperEventType.SuperScary, false, delegate {level_handler.scary = true; level_handler.RegisterJumpscares(); }));
+        debuffs.Add(new DeveloperEvent("Grayscale", DeveloperEventType.Grayscale, false, Grayscale));
+        debuffs.Add(new DeveloperEvent("TunnelVision", DeveloperEventType.TunnelVision, false, TunnelVisionView));
+        debuffs.Add(new DeveloperEvent("SuperSlippery", DeveloperEventType.SuperSlippery, false, delegate {ChangeFriction(0f);}));
+        debuffs.Add(new DeveloperEvent("DoubleGravity", DeveloperEventType.DoubleGravity, false, IncreaseGravity));
+        debuffs.Add(new DeveloperEvent("NoCheckpoints", DeveloperEventType.NoCheckpoints, false, RemoveCheckpoints));
+        debuffs.Add(new DeveloperEvent("SuperZoom", DeveloperEventType.SuperZoom, false, SuperZoom));
+        debuffs.Add(new DeveloperEvent("5xSimulationSpeed", DeveloperEventType.IncreaseSimulationSpeed, false, IncreaseSimSpeed));
+        debuffs.Add(new DeveloperEvent("SuperBouncy", DeveloperEventType.SuperBouncy, false, delegate {ChangeBounciness(1f);}));
+        debuffs.Add(new DeveloperEvent("DoYouLikeLava", DeveloperEventType.ExtraLava, false, delegate {extra_lava.gameObject.SetActive(true);}));
+        debuffs.Add(new DeveloperEvent("LookBehindYou", DeveloperEventType.LavaWall, false, LavaWall));
     }
 
     public void InterpretDebuffs()
     {
         for (int i = 0; i < debuffs.Count; i++)
         {
-            KeyValuePair<string, bool> curr = debuffs.ElementAt(i);
-
-            if (curr.Value)
+            if (debuffs[i].enabled)
             {
-                debuff_relations[curr.Key].Invoke();
+                debuffs[i].action.Invoke();
             }
         }
     }
@@ -81,13 +62,12 @@ public class EventHandler : MonoBehaviour
     {
         string list = "";
 
-        for (int i = 0; i < debuff_relations.Count; i++)
+        for (int i = 0; i < debuffs.Count; i++)
         {
-            KeyValuePair<string, bool> t = debuffs.ElementAt(i);
 
-            if (t.Value)
+            if (debuffs[i].enabled)
             {
-                list += t.Key + "\n";
+                list += debuffs[i].name + "\n";
             }
         }
 
@@ -107,7 +87,7 @@ public class EventHandler : MonoBehaviour
 
         for (int i = 0; i < debuffs.Count; i++)
         {
-            if (debuffs.ElementAt(i).Value == false)
+            if (!debuffs[i].enabled)
             {
                 completed = false;
             }
@@ -121,13 +101,14 @@ public class EventHandler : MonoBehaviour
         {
             while (debuff == null)
             {
-                KeyValuePair<string, bool> t = debuffs.ElementAt(UnityEngine.Random.Range(0, debuffs.Count));
+                int rand = UnityEngine.Random.Range(0, debuffs.Count);
+                DeveloperEvent t = debuffs[rand];
 
-                if (!t.Value)
+                if (!t.enabled)
                 {
-                    if (difficulty < 2 && (t.Key == "SuperScary [SEIZURE-WARNING]" || t.Key == "LookBehindYou") ) continue;
-                    debuff = t.Key;
-                    debuffs[t.Key] = true;
+                    if (difficulty < 2 && (t.type == DeveloperEventType.SuperScary || t.type == DeveloperEventType.LavaWall) ) continue;
+                    debuff = t.name;
+                    debuffs[rand].enabled = true;
                 }
             }
 

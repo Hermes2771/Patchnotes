@@ -1,6 +1,8 @@
 using UnityEngine;
 using System.Collections;
 using System;
+using DG.Tweening;
+using Unity.VisualScripting;
 
 public class PlayerCore : MonoBehaviour
 {
@@ -39,8 +41,10 @@ public class PlayerCore : MonoBehaviour
         }
         catch (Exception)
         {
-            Debug.Log("Failed to set up updates!");
-            Start();
+            UpdateHandler update_handler = gameObject.AddComponent<UpdateHandler>();
+            update_handler.RegisterUpdate(Updates);
+            update_handler.RegisterFUpdate(FixedUpdates);
+            
         }
     }
 
@@ -131,7 +135,10 @@ public class PlayerCore : MonoBehaviour
 
     public void ResetToStart(Vector3 origin)
     {
-        transform.position = origin;
+        transform.DOKill(false);
+
+        player_rb.position = origin;
+        player_rb.isKinematic = false;
     }
 
     void CheckGrounded()

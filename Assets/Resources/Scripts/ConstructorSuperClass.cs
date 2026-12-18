@@ -1,20 +1,23 @@
 using UnityEngine;
+using System;
 
 public enum CameraState {None, Frozen, Tracking};
 public enum PlayerStates {None, Frozen, FreeMove, Dashing}
+public enum DeveloperEventType {SuperScary, Grayscale, TunnelVision, SuperSlippery, DoubleGravity, NoCheckpoints, SuperZoom, IncreaseSimulationSpeed, SuperBouncy, ExtraLava, LavaWall}
 
-public class ConstructorSuperClass : MonoBehaviour
+public class DeveloperEvent
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
+    public string name;
+    public DeveloperEventType type;
+    public bool enabled;
+    public Action action;
 
-    // Update is called once per frame
-    void Update()
+    public DeveloperEvent(string name, DeveloperEventType type, bool enabled, Action action)
     {
-        
+        this.name = name;
+        this.type = type;
+        this.enabled = enabled;
+        this.action = action;
     }
 }
 
